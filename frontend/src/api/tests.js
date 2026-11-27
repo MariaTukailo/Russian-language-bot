@@ -12,3 +12,5 @@ export const createTest = (data, topicId) => {
 
 export const updateTest = (id, data) => axios.put(`${BASE}/${id}`, data).then(res => res.data)
 export const deleteTest = (id) => axios.delete(`${BASE}/${id}`)
+export const submitTest = (data) =>
+    axios.post('/api/tests/submit', data).then(res => res.data);
