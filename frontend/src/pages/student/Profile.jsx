@@ -97,13 +97,7 @@ export default function Profile() {
                     >
                         ← На карту
                     </button>
-                    <button
-                        className="btn btn-primary"
-                        style={{ flex: 1, padding: '18px', fontSize: '18px', background: '#fee', color: 'var(--color-danger)', boxShadow: 'none' }}
-                        onClick={handleLogout}
-                    >
-                        Выйти
-                    </button>
+
                 </div>
 
             </div>

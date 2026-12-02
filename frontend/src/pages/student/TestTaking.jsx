@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getTestById, submitTest } from '../../api/tests';
 import { getCurrentUser } from '../../hooks/useAuth';
+import ConfirmModal from '../../components/ConfirmModal'; // <-- ДОБАВЛЕН ИМПОРТ
 
 export default function TestTaking() {
     const { id } = useParams();
@@ -10,12 +11,14 @@ export default function TestTaking() {
 
     const [test, setTest] = useState(null);
     const [currentQIndex, setCurrentQIndex] = useState(0);
-    const [answers, setAnswers] = useState({}); // { questionId: optionId }
+    const [answers, setAnswers] = useState({});
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState(null);
 
-    // Если не залогинен — на логин
+    // НОВОЕ СОСТОЯНИЕ ДЛЯ МОДАЛКИ
+    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
     useEffect(() => {
         if (!user) {
             navigate('/login');
@@ -41,14 +44,20 @@ export default function TestTaking() {
         setAnswers(prev => ({ ...prev, [questionId]: optionId }));
     };
 
-    const handleSubmit = () => {
+    // 1. При клике на кнопку просто открываем модалку
+    const handleFinishClick = () => {
         if (!user?.id) {
             setError('Пользователь не авторизован');
             return;
         }
-        if (!window.confirm('Завершить тест и отправить ответы?')) return;
+        setIsConfirmOpen(true);
+    };
 
+    // 2. Реальная отправка теста (вызывается из модалки)
+    const handleSubmitConfirm = () => {
+        setIsConfirmOpen(false); // Закрываем модалку
         setSubmitting(true);
+
         const payload = {
             testId: Number(id),
             userId: user.id,
@@ -62,7 +71,6 @@ export default function TestTaking() {
         submitTest(payload)
             .then(result => {
                 console.log('✅ Результат:', result);
-                // ПРАВИЛЬНЫЙ ПУТЬ — без /student
                 navigate(`/test/${id}/result`, { state: { result, testTitle: test.title } });
             })
             .catch(err => {
@@ -97,7 +105,6 @@ export default function TestTaking() {
     return (
         <div style={{ maxWidth: '700px', margin: '0 auto', padding: '40px 20px', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
 
-            {/* Кнопка назад — пилюля как в конспекте */}
             <button
                 onClick={() => navigate(`/topic/${test.topicId || id}/tests`)}
                 style={{
@@ -110,7 +117,6 @@ export default function TestTaking() {
                 ← К списку тестов
             </button>
 
-            {/* Красный заголовок теста */}
             <div style={{
                 background: 'linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%)',
                 color: 'white', padding: '24px', borderRadius: '24px', fontSize: '24px',
@@ -120,7 +126,6 @@ export default function TestTaking() {
                 📝 {test.title}
             </div>
 
-            {/* Прогресс */}
             <div style={{ marginBottom: '24px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '14px', color: 'var(--color-text-muted)' }}>
                     <span>Вопрос {currentQIndex + 1} из {total}</span>
@@ -131,7 +136,6 @@ export default function TestTaking() {
                 </div>
             </div>
 
-            {/* Карточка вопроса */}
             <div style={{ flex: 1, background: 'var(--color-card)', borderRadius: '24px', padding: '32px', border: '2px solid #fde8e8', boxShadow: '0 10px 40px rgba(0,0,0,0.05)' }}>
                 <h2 style={{ fontSize: '22px', fontWeight: '700', marginBottom: '24px', lineHeight: '1.4' }}>
                     {question.text}
@@ -166,7 +170,6 @@ export default function TestTaking() {
                 </div>
             </div>
 
-            {/* Навигация */}
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '24px', gap: '16px' }}>
                 <button
                     className="btn btn-ghost"
@@ -179,7 +182,7 @@ export default function TestTaking() {
 
                 {isLast ? (
                     <button
-                        onClick={handleSubmit}
+                        onClick={handleFinishClick} // <-- ИЗМЕНЕНО ЗДЕСЬ (вызов модалки)
                         disabled={!isAnswered || submitting}
                         style={{
                             flex: 2, padding: '14px', borderRadius: '12px', border: 'none',
@@ -202,6 +205,19 @@ export default function TestTaking() {
                     </button>
                 )}
             </div>
+
+            {/* НАША КРАСИВАЯ МОДАЛКА */}
+            {isConfirmOpen && (
+                <ConfirmModal
+                    title="Завершение теста"
+                    message="Вы уверены, что хотите завершить тест и отправить ответы? Изменить ответы после этого будет нельзя."
+                    confirmText="Завершить"
+                    cancelText="Вернуться"
+                    isDanger={false} // false = фиолетовая кнопка (чтобы не пугать ученика красным цветом)
+                    onConfirm={handleSubmitConfirm}
+                    onCancel={() => setIsConfirmOpen(false)}
+                />
+            )}
         </div>
     );
 }

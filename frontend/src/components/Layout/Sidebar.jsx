@@ -7,8 +7,6 @@ const menuItems = [
     { to: '/admin/topics', label: 'Темы' },
     { to: '/admin/tests', label: 'Тесты' },
     { to: '/admin/users', label: 'Пользователи' },
-    { to: '/admin/statistics', label: 'Статистика' },
-    { to: '/admin/settings', label: 'Настройки' },
 ]
 
 export default function Sidebar() {
@@ -40,8 +38,6 @@ export default function Sidebar() {
                     </NavLink>
                 ))}
             </nav>
-
-            <button className="sidebar-logout">Выйти</button>
         </aside>
     )
 }

@@ -104,7 +104,7 @@ export default function TestResult() {
 
                     {/* ССЫЛКА НА ИСТОРИЮ ДЛЯ РАЗБОРА ОШИБОК */}
                     <button
-                        onClick={() => navigate('/profile')}
+                        onClick={() => navigate('/history')}
                         style={{
                             width: '100%', padding: '16px', borderRadius: '16px',
                             border: '2px solid var(--color-border)', background: 'transparent',

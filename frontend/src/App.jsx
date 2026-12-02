@@ -10,8 +10,7 @@ import Topics from './pages/admin/Topics'
 import TopicDetail from './pages/admin/TopicDetail'
 import Tests from './pages/admin/Tests'
 import Users from './pages/admin/Users'
-import Statistics from './pages/admin/Statistics'
-import Settings from './pages/admin/Settings'
+
 
 // Авторизация
 import Login from './pages/auth/Login'
@@ -48,8 +47,7 @@ function App() {
                     <Route path="topics/:id" element={<TopicDetail />} />
                     <Route path="tests" element={<Tests />} />
                     <Route path="users" element={<Users />} />
-                    <Route path="statistics" element={<Statistics />} />
-                    <Route path="settings" element={<Settings />} />
+
                     {/* Сюда роуты ученика добавлять НЕ НУЖНО */}
                 </Route>
 
